@@ -1,6 +1,5 @@
 from datetime import date
 
-
 def read_number(message: str, minimum: int = 1) -> int:
     while True:
         try:
@@ -11,8 +10,7 @@ def read_number(message: str, minimum: int = 1) -> int:
         except ValueError:
             print("Потрібно ввести ціле число.")
 
-
-# Дані автомобіля та основні дії з ним.
+# Автомобіль
 class Car:
     def __init__(self, brand: str, model: str, year: int,
                  price: float, color: str, condition: str):
@@ -35,8 +33,7 @@ class Car:
     def is_available(self) -> bool:
         return not self.sold and self.condition == "Справний"
 
-
-# Клієнт, його кошти та придбані автомобілі.
+# Клієнт
 class Customer:
     def __init__(self, name: str, age: int, balance: float,
                  phone: str, city: str, favorite_brand: str):
@@ -63,8 +60,7 @@ class Customer:
         print(f"{self.name} | {self.age} років | {self.city} | "
               f"Баланс: {self.balance:.0f} грн")
 
-
-# Працівник автосалону та його робочі показники.
+# Працівник
 class Employee:
     def __init__(self, name: str, position: str, salary: float,
                  phone: str, experience: int, commission: float):
@@ -87,10 +83,9 @@ class Employee:
     def calculate_bonus(self) -> float:
         return self.sales_count * self.commission
 
-
-# Гараж з чергою автомобілів на ремонт.
+# Гараж і ремонт
 class Garage:
-    # Створюємо гараж, задаємо місткість і список механіків.
+    # Дані гаража
     def __init__(self, name: str, address: str, capacity: int,
                  repair_cost: float, is_open: bool):
         self.name: str = name
@@ -102,11 +97,11 @@ class Garage:
         self.queue: list[Car] = []
         self.total_cost: float = 0
 
-    # Додаємо механіка до множини, щоб імена не повторювалися.
+    # Додаємо механіка
     def add_mechanic(self, name: str) -> None:
         self.mechanics.add(name)
 
-    # Перевіряємо автомобіль і додаємо його в чергу на ремонт.
+    # Додаємо авто в чергу
     def add_to_queue(self, car: Car) -> None:
         if car.sold:
             print("Проданий автомобіль не можна ремонтувати.")
@@ -120,7 +115,7 @@ class Garage:
             self.queue.append(car)
             print("Автомобіль додано до черги.")
 
-    # Беремо перше авто з черги та автоматично призначаємо механіка.
+    # Ремонтуємо наступне авто
     def repair_next(self, employees: list[Employee]) -> None:
         mechanic = next(
             (employee for employee in employees
@@ -139,10 +134,9 @@ class Garage:
             self.total_cost += self.repair_cost
             print(f"Механік {mechanic.name} відремонтував {car.brand} {car.model}.")
 
-
-# Інформація про оформлений продаж.
+# Продаж
 class Sale:
-    # Зберігаємо всі дані конкретного продажу.
+    # Дані продажу
     def __init__(self, number: int, car: Car,
                  customer: Customer, employee: Employee):
         self.number: int = number
@@ -153,35 +147,34 @@ class Sale:
         self.sale_date: date = date.today()
         self.is_paid: bool = False
 
-    # Позначаємо, що клієнт оплатив автомобіль.
+    # Підтверджуємо оплату
     def mark_paid(self) -> None:
         self.is_paid = True
 
-    # Формуємо короткий текст чека для виведення на екран.
+    # Створюємо чек
     def make_receipt(self) -> str:
         return (f"Чек №{self.number}: {self.car.brand} "
                 f"{self.car.model} — {self.price:.0f} грн")
 
-    # Виводимо інформацію про продаж.
+    # Інформація про продаж
     def show_info(self) -> None:
         print(f"Продаж №{self.number} | {self.customer.name} | "
               f"{self.car.brand} {self.car.model} | Оплачено: {self.is_paid}")
 
-
-# Головний клас: каталог, клієнти, працівники, продажі та граф.
+# Головний клас автосалону
 class Showroom:
-    # Створюємо автосалон і готуємо його основні дані.
+    # Дані автосалону
     def __init__(self, name: str, address: str):
         self.name: str = name
         self.address: str = address
         self.is_open: bool = True
-        # Списки зберігають основні об’єкти автосалону.
+        # Основні списки
         self.cars: list[Car] = []
         self.customers: list[Customer] = []
         self.employees: list[Employee] = []
         self.sales: list[Sale] = []
-        self.working_hours: tuple[str, str] = ("09:00", "18:00")  # Час роботи.
-        # Граф: місця та відстані між ними в кілометрах.
+        self.working_hours: tuple[str, str] = ("09:00", "18:00")
+        # Граф і відстані між точками
         self.graph: dict[str, dict[str, int]] = {
             "AutoCity": {"Garage": 2, "PartsShop": 4},
             "Garage": {"AutoCity": 2, "CarWash": 5},
@@ -189,13 +182,13 @@ class Showroom:
             "CarWash": {"Garage": 5, "PartsShop": 1}
         }
 
-    # Показуємо працівників разом з їхніми посадами.
+    # Список працівників
     def show_employees(self) -> None:
         print("\nПрацівники автосалону:")
         for number, employee in enumerate(self.employees, 1):
             print(f"{number}. {employee.name} — {employee.position}")
 
-    # Виводимо всі автомобілі, які є в каталозі.
+    # Каталог авто
     def show_catalog(self) -> None:
         if not self.cars:
             print("Каталог порожній.")
@@ -204,12 +197,12 @@ class Showroom:
             print(f"{number}. ", end="")
             car.show_info()
 
-    # Оформлюємо продаж; працівник вибирається автоматично.
+    # Оформлення продажу
     def sell_car(self, car_index: int, customer_index: int) -> None:
         car = self.cars[car_index]
         customer = self.customers[customer_index]
 
-        # Менеджер або продавець призначається автоматично за кількістю продажів.
+        # Автоматичний вибір працівника
         sales_staff = [employee for employee in self.employees
                        if employee.position in ("Менеджер", "Продавець")]
         if not sales_staff:
@@ -228,19 +221,19 @@ class Showroom:
         print(sale.make_receipt())
         print(f"Клієнт: {customer.name} | Працівник: {employee.name} ({employee.position})")
 
-    # Знаходимо найкоротший шлях від автосалону до обраного місця.
+    # Пошук найкоротшого шляху
     def shortest_route(self, destination: str) -> None:
         if destination not in self.graph:
             print("Такого місця немає.")
             return
 
-        # Спочатку всі відстані невідомі, крім початкової точки.
+        # Початкові відстані
         distances = {place: float("inf") for place in self.graph}
         previous: dict[str, str] = {}
         distances["AutoCity"] = 0
         unvisited = set(self.graph)
 
-        # Послідовно обираємо найближчу ще не відвідану точку.
+        # Обираємо найближчу точку
         while unvisited:
             current = min(unvisited, key=lambda place: distances[place])
             unvisited.remove(current)
@@ -248,7 +241,7 @@ class Showroom:
             if distances[current] == float("inf") or current == destination:
                 break
 
-            # Перевіряємо, чи можна дістатися до сусіда коротшим шляхом.
+            # Оновлюємо відстань до сусіда
             for neighbor, distance in self.graph[current].items():
                 new_distance = distances[current] + distance
                 if new_distance < distances[neighbor]:
@@ -259,7 +252,7 @@ class Showroom:
             print("Маршрут не знайдено.")
             return
 
-        # Відновлюємо маршрут у зворотному напрямку та розвертаємо його.
+        # Відновлюємо маршрут
         route = [destination]
         while route[-1] != "AutoCity":
             route.append(previous[route[-1]])
@@ -268,7 +261,7 @@ class Showroom:
         print("Маршрут:", " -> ".join(route))
         print("Відстань:", distances[destination], "км")
 
-    # Підраховуємо продажі, дохід, марки авто та премії працівників.
+    # Звіт автосалону
     def show_report(self) -> None:
         income = sum(sale.price for sale in self.sales)
         brands = {car.brand for car in self.cars}
@@ -283,13 +276,12 @@ class Showroom:
         for employee in self.employees:
             print(f"Премія {employee.name}: {employee.calculate_bonus():.0f} грн")
 
-
 def main() -> None:
-    # Створюємо автосалон і гараж.
+    # Створюємо автосалон і гараж
     showroom = Showroom("AutoCity", "Вінниця")
     garage = Garage("AutoCity Garage", "Вінниця", 5, 2000, True)
 
-    # Початковий список автомобілів для демонстрації програми.
+    # Автомобілі
     showroom.cars = [
         Car("BMW", "M5", 2022, 2500000, "Чорний", "Справний"),
         Car("Toyota", "Camry", 2021, 1100000, "Білий", "Справний"),
@@ -297,24 +289,24 @@ def main() -> None:
         Car("Mercedes", "E63", 2022, 2800000, "Синій", "Справний")
     ]
 
-    # Початкові дані клієнтів: вік, баланс і вподобання.
+    # Клієнти
     showroom.customers = [
         Customer("Денис", 20, 3000000, "111111", "Вінниця", "BMW"),
         Customer("Саша", 19, 1500000, "222222", "Київ", "Toyota"),
         Customer("Макс", 17, 4000000, "333333", "Львів", "Mercedes")
     ]
 
-    # Працівники автосалону: менеджер, продавець і механік.
+    # Працівники
     showroom.employees = [
         Employee("Артем", "Менеджер", 25000, "444444", 3, 5000),
         Employee("Олег", "Продавець", 20000, "555555", 2, 4000),
         Employee("Іван", "Механік", 22000, "666666", 4, 0)
     ]
 
-    # Реєструємо механіка, який виконуватиме ремонт.
+    # Додаємо механіка
     garage.add_mechanic("Іван")
 
-    # Головне меню працює, доки користувач не вибере вихід.
+    # Головне меню
     while True:
         print("\n===== АВТОСАЛОН =====")
         print("1. Каталог автомобілів")
@@ -327,7 +319,7 @@ def main() -> None:
         print("8. Звіт")
         print("0. Вихід")
 
-        # Отримуємо команду та виконуємо відповідний пункт меню.
+        # Вибір користувача
         choice = input("Ваш вибір: ")
 
         if choice == "1":
@@ -340,7 +332,7 @@ def main() -> None:
         elif choice == "3":
             showroom.show_employees()
 
-        # Для продажу користувач обирає авто та клієнта.
+        # Продаж авто
         elif choice == "4":
             showroom.show_catalog()
             car_index = read_number("Номер автомобіля: ") - 1
@@ -357,7 +349,7 @@ def main() -> None:
 
             showroom.sell_car(car_index, customer_index)
 
-        # Додаємо вибраний автомобіль до черги ремонту.
+        # Додавання авто на ремонт
         elif choice == "5":
             showroom.show_catalog()
             index = read_number("Номер автомобіля: ") - 1
@@ -366,11 +358,11 @@ def main() -> None:
             else:
                 print("Неправильний номер автомобіля.")
 
-        # Ремонтуємо наступний автомобіль без ручного вибору механіка.
+        # Ремонт авто
         elif choice == "6":
             garage.repair_next(showroom.employees)
 
-        # Користувач обирає місце, до якого потрібно знайти шлях.
+        # Вибір точки для маршруту
         elif choice == "7":
             print("1. Garage")
             print("2. PartsShop")
@@ -391,7 +383,6 @@ def main() -> None:
 
         else:
             print("Невідома команда.")
-
 
 if __name__ == "__main__":
     main()
